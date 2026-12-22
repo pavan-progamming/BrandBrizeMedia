@@ -36,7 +36,7 @@ function slide(offset: number) {
   const index = wrap(active + offset);
   const item = items[index];
   const link = document.createElement("a");
-  link.href = work ? item.src : "/work/#film-" + (index + 1);
+  link.href = work ? item.src : import.meta.env.BASE_URL + "work/#film-" + (index + 1);
   link.dataset.slot = String(offset);
   const video = document.createElement("video");
   video.muted = video.defaultMuted = video.playsInline = video.loop = true;

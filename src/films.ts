@@ -20,5 +20,5 @@ export const items = edits.length ? edits.map(path => {
     src: files[path], preview: previews[path.replace("./reels/", "./preview/")] || files[path], poster: files[base + ".webp"] || files[base + ".jpg"],
   };
 }) : ["Orbit", "Forma", "Tide"].map((title, i) =>
-  ({ title, preview: `/demo-${i}.webm`, src: `/demo-${i}.webm`, poster: `/demo-${i}.jpg` }));
+  ({ title, preview: `${import.meta.env.BASE_URL}demo-${i}.webm`, src: `${import.meta.env.BASE_URL}demo-${i}.webm`, poster: `${import.meta.env.BASE_URL}demo-${i}.jpg` }));
 
