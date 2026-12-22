@@ -1,0 +1,25 @@
+import { defineConfig } from "vite";
+import { globSync, readFileSync } from "node:fs";
+
+export default defineConfig({
+  appType: "mpa",
+  plugins: [{
+    name: "shared-navigation",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html, ctx) {
+        const current = ctx.path.replace(/index\.html$/, "");
+        return html.replace(/<!-- (header|footer) -->/g, (_, part) => {
+          const markup = readFileSync("src/" + part + ".html", "utf8");
+          return part === "header" ? markup.replace('href="' + current + '"', 'aria-current="page" href="' + current + '"') : markup;
+        });
+      },
+    },
+  }],
+  build: {
+    rollupOptions: {
+      input: globSync(["index.html", "{about,services,process,work,contact,privacy}/index.html", "services/*/index.html"]).map(file => file.replaceAll("\\", "/")),
+    },
+  },
+});
+
