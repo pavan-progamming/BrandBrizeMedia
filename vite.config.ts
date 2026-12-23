@@ -13,7 +13,8 @@ export default defineConfig(({ mode }) => {
         handler(html, ctx) {
           const current = ctx.path.replace(/index\.html$/, "");
           return html.replace(/<!-- (header|footer) -->/g, (_, part) => {
-            const markup = readFileSync("src/" + part + ".html", "utf8");
+            const markup = (part === "header" ? readFileSync("src/loader.html", "utf8") : "") +
+              readFileSync("src/" + part + ".html", "utf8");
             return part === "header" ? markup.replace('href="' + current + '"', 'aria-current="page" href="' + current + '"') : markup;
           }).replace(/(<a\s[^>]*?href=")\/(?!\/)/g, "$1" + base);
         },
