@@ -18,7 +18,17 @@ let active = target >= 1 && target <= items.length ? target - 1 : 0;
 let movement: Animation | undefined;
 const wrap = (n: number) => (n + items.length) % items.length;
 
-// Prime the next reel at the edge, but only while the strip itself is visible.
+// Short stream copies keep the homepage light. New edits fall back to their usual preview.
+const loops = import.meta.glob<string>("./loops/*.m4v", { eager: true, query: "?url", import: "default" });
+let warm = false;
+function prime() {
+  warm = true;
+  sync();
+}
+if (!work) {
+  document.querySelector("#intro")?.addEventListener("playing", prime, {once: true});
+  window.setTimeout(prime, 1000);
+}
 const nearby = new Set<HTMLVideoElement>();
 const edges = new IntersectionObserver(entries => {
   for (const entry of entries) {
@@ -30,7 +40,7 @@ const edges = new IntersectionObserver(entries => {
     }
   }
   sync();
-}, {root: showcase, rootMargin: "0px 5%"});
+}, {root: showcase, rootMargin: work ? "0px 5%" : "0px 35%"});
 
 function slide(offset: number) {
   const index = wrap(active + offset);
@@ -42,7 +52,12 @@ function slide(offset: number) {
   video.muted = video.defaultMuted = video.playsInline = video.loop = true;
   video.preload = "none";
   if (item.poster) video.poster = item.poster;
-  video.dataset.src = item.preview;
+  const clip = loops["./loops/" + item.name + ".m4v"];
+  video.dataset.src = work ? item.preview : clip || item.preview;
+  if (!work && clip) {
+    video.preload = "auto";
+    video.addEventListener("error", () => { video.src = item.preview; sync(); }, {once: true});
+  }
   edges.observe(video);
   const label = document.createElement("span");
   label.textContent = item.title;
@@ -53,8 +68,9 @@ function slide(offset: number) {
 function sync() {
   const running = visible && !motion.matches && !saveData && !document.hidden;
   for (const video of nearby) {
-    if (visible && !video.hasAttribute("src")) {
-      video.preload = "metadata";
+    const early = warm && !motion.matches && !saveData && !document.hidden && video.preload === "auto";
+    if ((visible || early) && !video.hasAttribute("src")) {
+      if (!early && video.preload === "none") video.preload = "metadata";
       video.src = video.dataset.src!;
     }
     if (!running) video.pause();

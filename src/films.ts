@@ -16,9 +16,9 @@ export const items = edits.length ? edits.map(path => {
   const base = path.slice(0, path.lastIndexOf("."));
   const name = base.split("/").pop()!;
   return {
-    title: titles[name] ?? name.replace(/^\d+-/, "").replace(/[-_]+/g, " "),
+    name, title: titles[name] ?? name.replace(/^\d+-/, "").replace(/[-_]+/g, " "),
     src: files[path], preview: previews[path.replace("./reels/", "./preview/")] || files[path], poster: files[base + ".webp"] || files[base + ".jpg"],
   };
 }) : ["Orbit", "Forma", "Tide"].map((title, i) =>
-  ({ title, preview: `${import.meta.env.BASE_URL}demo-${i}.webm`, src: `${import.meta.env.BASE_URL}demo-${i}.webm`, poster: `${import.meta.env.BASE_URL}demo-${i}.jpg` }));
+  ({ name: title, title, preview: `${import.meta.env.BASE_URL}demo-${i}.webm`, src: `${import.meta.env.BASE_URL}demo-${i}.webm`, poster: `${import.meta.env.BASE_URL}demo-${i}.jpg` }));
 
