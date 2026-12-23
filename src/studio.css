@@ -141,7 +141,7 @@ footer{font-size:12px}
 #work-note{max-width:65ch}
 .roots,.founder{display:grid;grid-template-columns:40% 1fr;gap:8%;align-items:center}
 .roots img,.founder img{display:block;width:100%;height:auto;object-fit:cover;object-position:50% 12%}
-.roots img{aspect-ratio:1}
+.roots img{aspect-ratio:1.35;object-position:center;filter:grayscale(1)}
 .founder img{aspect-ratio:4/5}
 .roots p{font-size:clamp(16px,1.28vw,21px);margin-bottom:18px}
 .roots h2{max-width:9ch}
