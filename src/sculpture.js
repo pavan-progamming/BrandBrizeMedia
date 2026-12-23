@@ -132,39 +132,91 @@ function video(t) {
 }
 
 function marketing(t) {
-  // Wavefronts travel from the source through a curved field of particles.
-  local(0,0,-.32,()=>{
-    for(let i=0;i<32;i++){
-      const r=(i*13+t*46)%416;
-      const x=r-186,amp=(22+r*.42)*(1+.16*sin(t*2-r*.031));
-      ctx.globalAlpha=Math.min(1,r/42,(416-r)/40);
-      oval(x,0,amp*.32,amp,0,null,black,2.4);
-      const a=t*1.6-i*.44;
-      if(i%4===0)pearl(x+amp*.32*cos(a),amp*sin(a),7);
+  // A machined horn sends social reactions out in staggered waves.
+  local(-46,12,-.42+.04*sin(t),()=>{
+    const metal=tint(ctx.createLinearGradient(0,-118,0,118),metallic);
+    const grip=[[ -117,35],[-55,34],[-74,82],[-56,184],[-103,184],[-129,81]];
+    path(grip,black,black,6);
+    for(let i=0;i<10;i++)path([[-115+i*1.9,90+i*9],[-81+i*1.8,90+i*9]],null,"#999",2);
+    oval(-171,0,26,40,0,metal,black,3);
+    ctx.beginPath();ctx.roundRect(-170,-54,109,108,19);finish(black,black,3);
+    for(let x=-150;x<-91;x+=9)oval(x,0,10,52,0,null,"#bbb",1.6);
+    ctx.beginPath();ctx.moveTo(-88,-54);
+    ctx.bezierCurveTo(-4,-56,65,-98,137,-153);
+    ctx.lineTo(137,153);ctx.bezierCurveTo(65,98,-4,56,-88,54);
+    ctx.closePath();finish(metal,black,3);
+    oval(137,0,64,157,0,chrome(.6+t*.3),black,4);
+    oval(137,0,54,146,0,black,white,2);
+    for(let i=0;i<12;i++)oval(137-i*2.5,0,52-i*3,141-i*10,0,null,"#555",1);
+    oval(128,0,19,44,0,metal,black,2);
+    for(let i=0;i<3;i++){
+      const p=(i/3+t*.48)%1;
+      ctx.globalAlpha=sin(p*PI);
+      ctx.beginPath();ctx.ellipse(200+p*82,0,26,48+p*66,0,-1.25,1.25);finish(null,black,5);
     }
     ctx.globalAlpha=1;
-    pearl(-212,0,42);
+  });
+  const icons=[
+    "M0 15C-6 9-24-3-15-13Q-8-20 0-10Q8-20 15-13C24-3 6 9 0 15Z",
+    "M-17-12H17V10H-4L-13 18V10H-17Z",
+    "M-18-5L18-17L7 18L-1 3L12-11L-5 0Z"
+  ];
+  [[-150,-150],[174,121],[12,-219]].forEach(([x,y],i)=>{
+    const a=t*1.7+i*2;
+    local(x+10*cos(a),y+15*sin(a),.1*cos(a),()=>{
+      const r=37+4*sin(a);
+      disc(3,4,r,black);
+      disc(0,0,r,i===1?white:black,black,2);
+      ctx.scale(r/30,r/30);
+      ctx.fillStyle=i===1?black:white;
+      ctx.fill(new Path2D(icons[i]));
+    });
   });
 }
 
 function crm(t) {
-  // A rotating network, depth-sorted around one polished central hub.
-  const nodes=series(16,(i,u)=>{
-    const a=turn*u+t*.28;
-    const r=195+42*cos(3*a+t*.4);
-    const z=sin(a*2+t*.58);
-    return {x:r*cos(a),y:r*sin(a)*.88,z};
+  // The active contact moves through three sales stages.
+  const phase=(t*.34+.3)%4;
+  const ease=x=>.5-.5*cos(PI*Math.min(1,Math.max(0,x)));
+  const step=ease((phase-.66)*3)+ease((phase-1.66)*3)-2*ease((phase-3.3)*2);
+  const stages=["LEAD","CONTACT","WON"];
+  const selected=Math.round(step);
+  for(const side of [-1,1]){
+    local(side*(94+12*sin(t)), -44+10*cos(t),side*.31,()=>{
+      ctx.beginPath();ctx.roundRect(-124,-134,248,260,22);finish(chrome(.4+t*.21),black,3);
+      ctx.beginPath();ctx.roundRect(-116,-126,232,244,17);finish("#181818",white,2);
+      for(let i=0;i<7;i++)path([[-92,-85+i*26],[92,-85+i*26]],null,"#999",2);
+    });
+  }
+  local(0,-43+9*sin(t),-.05+.06*sin(.7*t),()=>{
+    ctx.beginPath();ctx.roundRect(-164,-142,328,284,24);finish(black,black,3);
+    ctx.beginPath();ctx.roundRect(-164,-152,328,284,24);finish(white,black,3);
+    ctx.beginPath();ctx.roundRect(-42,-134,84,12,6);finish(black);
+    disc(0,-23,73,chrome(.3+t*.42,86),black,2);
+    disc(0,-23,64,black);
+    disc(0,-39,22,white);
+    ctx.beginPath();ctx.ellipse(0,12,40,24,0,PI,turn);finish(white);
+    for(let i=0;i<2;i++)path([[-86+i*27,79+i*22],[86-i*27,79+i*22]],null,i?"#888":black,8);
+    local(109,63,0,()=>{
+      disc(0,0,32,black,white,3);
+      if(selected===2)path([[-14,0],[-4,10],[15,-11]],null,white,5);
+      else if(selected===1){
+        ctx.strokeStyle=white;ctx.lineWidth=3;ctx.strokeRect(-16,-11,32,22);
+        path([[-16,-11],[0,2],[16,-11]],null,white,3);
+      } else path([[-13,0],[13,0],[0,0],[0,-13],[0,13]],null,white,4);
+    });
   });
-  nodes.forEach(({x,y,z},i)=>{
-    const target=nodes[(i+1)%nodes.length];
-    path([[0,0],[x,y],[target.x,target.y]],null,"#555",1.3);
-    const p=(i*.25+t*.45)%1;
-    disc(p*x,p*y,3.8,black);
+  path([[-170,166],[170,166]],null,"#bbb",3);
+  path([[-170,166],[-170+step*170,166]],null,black,4);
+  ctx.textAlign="center";
+  stages.forEach((name,i)=>{
+    const x=(i-1)*170;
+    disc(x,166,12,white,black,2);
+    ctx.fillStyle=i===selected?black:"#666";
+    ctx.font=(i===selected?"bold ":"")+"20px Arial";
+    ctx.fillText(name,x,216);
   });
-  nodes.sort((a,b)=>a.z-b.z).forEach(({x,y,z})=>pearl(x,y,17+9*z));
-  disc(0,0,85,white,black,1.4);
-  pearl(0,0,69);
-  local(0,0,t*.5,()=>oval(0,0,105,26,0,null,black,2.4));
+  pearl(-170+step*170,166,19);
 }
 
 const render={websites,apps,branding,video,marketing,crm}[canvas.dataset.scene];
