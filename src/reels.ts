@@ -4,7 +4,7 @@ const work = document.querySelector("#work");
 if (hasEdits) {
   if (work) document.querySelector("#gallery-title")!.textContent = "Founder’s edits";
   document.querySelector("#work-note")!.textContent =
-    "Selected edits by our founder before Brand Bridge Media launched.";
+    "Selected edits by our founder before BrandBrizeMedia launched.";
 }
 
 const showcase = document.querySelector<HTMLElement>(".showcase")!;
