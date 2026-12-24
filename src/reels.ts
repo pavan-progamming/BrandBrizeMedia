@@ -1,3 +1,4 @@
+import { useStrip } from "./strip";
 import { hasEdits, items } from "./films";
 
 const work = document.querySelector("#work");
@@ -20,7 +21,7 @@ const wrap = (n: number) => (n + items.length) % items.length;
 
 // Short stream copies keep the homepage light. New edits fall back to their usual preview.
 const loops = import.meta.glob<string>("./loops/*.m4v", { eager: true, query: "?url", import: "default" });
-let warm = false;
+let warm = !work && matchMedia("(min-width: 901px)").matches;
 function prime() {
   warm = true;
   sync();
@@ -76,6 +77,7 @@ function slide(offset: number) {
   const clip = loops["./loops/" + item.name + ".m4v"];
   video.dataset.src = work ? item.preview : clip || item.preview;
   if (!work && clip) {
+    video.dataset.loop = item.name;
     video.preload = "auto";
     video.addEventListener("error", () => { video.src = item.preview; sync(); }, {once: true});
   }
@@ -92,7 +94,7 @@ function sync() {
     const early = warm && !motion.matches && !saveData && !document.hidden && video.preload === "auto";
     if ((visible || early) && !video.hasAttribute("src")) {
       if (!early && video.preload === "none") video.preload = "metadata";
-      video.src = video.dataset.src!;
+      if (!early || !video.dataset.loop || !useStrip(video, video.dataset.loop)) video.src = video.dataset.src!;
     }
     if (!running) video.pause();
     else if (video.paused) void video.play().catch(() => { /* Browser autoplay preference */ });
