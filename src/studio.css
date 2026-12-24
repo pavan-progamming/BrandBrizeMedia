@@ -167,6 +167,11 @@ footer{border-top:1px solid var(--line)}
 .foot-top,.foot-links,.socials{display:flex;align-items:center}
 .foot-links{gap:clamp(20px,3vw,54px)}
 .foot-links a{padding-block:14px}
+.foot-contact{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:18px;padding:28px 0 12px;font-style:normal;font-size:clamp(15px,1.2vw,19px);line-height:1.5}
+.foot-contact a{overflow-wrap:anywhere}
+.foot-contact span{display:block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#595959;margin-bottom:6px}
+.foot-contact a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.foot-contact{flex-direction:column;padding:24px 0;gap:18px;margin-top:6px}}
 .foot-bottom{padding-top:28px;margin-top:18px;border-top:1px solid var(--line);text-align:right}
 .socials>*{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .socials svg{width:22px;height:22px}
