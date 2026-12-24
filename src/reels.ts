@@ -42,11 +42,32 @@ const edges = new IntersectionObserver(entries => {
   sync();
 }, {root: showcase, rootMargin: work ? "0px 5%" : "0px 35%"});
 
+const screening = document.querySelector<HTMLDialogElement>("#screening");
+screening?.addEventListener("close", () => {
+  const player = screening.querySelector("video")!;
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+  sync();
+});
+
 function slide(offset: number) {
   const index = wrap(active + offset);
   const item = items[index];
-  const link = document.createElement("a");
-  link.href = work ? item.src : import.meta.env.BASE_URL + "work/#film-" + (index + 1);
+  const link = work ? document.createElement("button") : document.createElement("a");
+  if (link instanceof HTMLAnchorElement) {
+    link.href = import.meta.env.BASE_URL + "work/#film-" + (index + 1);
+  } else if (screening) {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.onclick = () => {
+      const player = screening.querySelector("video")!;
+      player.src = item.preview;
+      player.ariaLabel = item.title;
+      screening.showModal();
+      sync();
+      void player.play().catch(() => {});
+    };
+  }
   link.dataset.slot = String(offset);
   const video = document.createElement("video");
   video.muted = video.defaultMuted = video.playsInline = video.loop = true;
@@ -66,7 +87,7 @@ function slide(offset: number) {
 }
 
 function sync() {
-  const running = visible && !motion.matches && !saveData && !document.hidden;
+  const running = visible && !screening?.open && !motion.matches && !saveData && !document.hidden;
   for (const video of nearby) {
     const early = warm && !motion.matches && !saveData && !document.hidden && video.preload === "auto";
     if ((visible || early) && !video.hasAttribute("src")) {

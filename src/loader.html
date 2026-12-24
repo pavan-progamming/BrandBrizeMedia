@@ -1,27 +1,4 @@
 <div id="bbm-loading" hidden role="status" aria-label="Loading BrandBrizeMedia">
   <div><img src="/src/assets/logo.png" alt="BBM" width="90" height="90"></div>
 </div>
-<style>
-#bbm-loading:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;background:white;z-index:9999;pointer-events:none}
-#bbm-loading div{position:relative;display:grid;place-items:center;width:114px;height:114px}
-#bbm-loading div:before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #ddd;border-top:2px solid black;animation:loader-turn 1.1s linear infinite}
-#bbm-loading img{animation:loader-breathe 1.6s ease-in-out infinite alternate}
-@keyframes loader-turn{to{transform:rotate(360deg)}}
-@keyframes loader-breathe{from{transform:scale(.88);opacity:.62}to{transform:scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){#bbm-loading div:before,#bbm-loading img{animation:none}}
-</style>
-<script>
-(() => {
-  const loader = document.getElementById('bbm-loading');
-  const show = setTimeout(() => {
-    if (document.readyState !== 'complete') loader.hidden = false;
-  }, 450);
-  function finish() {
-    clearTimeout(show);
-    loader.remove();
-  }
-  window.addEventListener('load', finish, { once:true });
-  window.addEventListener('pagehide', finish, { once:true });
-  setTimeout(finish, 3500);
-})();
-</script>
+<script type="module" src="/src/site.ts"></script>

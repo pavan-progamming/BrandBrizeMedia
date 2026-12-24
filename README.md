@@ -1,63 +1,32 @@
-# Brand Bridge Media — Website
+# BrandBrizeMedia
 
-A React + TypeScript + Tailwind CSS site for Brand Bridge Media, built to the
-brief: minimal, editorial, black-and-white, mobile-first, conversion-focused.
+Run npm ci with Node 24 and Git LFS installed. Run npm run dev for local editing.
+Run npm run build -- --mode pages to build dist for GitHub Pages.
+Pushing main starts the Pages workflow. Review staged files before publishing.
 
-## Run it
+## Where to edit
 
-```bash
-npm install
-npm run dev       # local dev server
-npm run build     # production build -> dist/
-npm run preview   # preview the production build
-```
+- Each public route has an index.html. The homepage is at the root.
+- src/header.html, src/footer.html and src/loader.html are shared across pages.
+- src/studio.css and src/site.ts control shared styling and browser behavior.
+- src/sculpture.js draws the service animations.
+- src/films.ts collects approved previews. src/reels.ts controls playback.
+- src/opening.ts controls the introductory video.
 
-Requires Node 18+.
+## Publishing media
 
-## Where to edit things
+Only add material approved for public viewing. Anyone who can view media can save or record it.
+Use a watermarked export if attribution needs to survive copying.
 
-Almost everything you'll want to change lives in **one file**:
+1. Save the public intro as src/intro/reel.mp4 (vertical H.264 with AAC audio).
+2. Add a public portfolio export to src/preview with a lowercase .mp4 extension.
+   Use one per edit, for example 20261220-Interior-Walkthrough.mp4.
+   Descending filename order controls the carousel. Optional .jpg or .webp posters use the same stem.
+3. For fast homepage playback add a short silent loop with the same stem in src/loops
+   and a .m4v extension. Replace or remove the matching loop when updating a preview.
+   Without a loop the homepage uses the approved preview. The Work player uses the preview.
+4. Preview both pages. When no edits are available the three public demo studies are used.
 
-`src/data/content.ts`
-
-- `WHATSAPP_NUMBER` — put your real WhatsApp number here (country code, digits
-  only, no `+` or spaces). Currently a placeholder.
-- `CONTACT` — real email + Instagram/YouTube/LinkedIn URLs.
-- `CLIENTS` — the scrolling client strip. Add/remove names freely.
-- `PROJECTS` — your portfolio. Add a new object to the array for each new
-  project — no component code needs to change. Each project supports
-  `image` / `video` fields for when you have real media.
-- `SERVICES`, `WHY_US`, `WHAT_WE_DO`, `WORKFLOW_STEPS` — the copy blocks for
-  each section.
-
-## Where media goes
-
-Look for `// REPLACE WITH ...` comments in the components — they mark every
-spot that's currently a placeholder frame (hero reel, portfolio thumbnails,
-founder photo, client logos). Drop images/videos into `src/assets/` and
-import them the same way `logo.png` is imported in `Navbar.tsx`.
-
-## Contact form
-
-`src/components/Contact.tsx` is UI-only right now — it shows a "message
-received" state but doesn't send anywhere. Wire the `handleSubmit` function
-to a form backend (Formspree, Getform, your own API route, etc.) when you're
-ready to receive real submissions.
-
-## Structure
-
-```
-src/
-  components/     one file per section (Hero, Services, Contact, ...)
-  data/content.ts single source of truth for editable content
-  hooks/useReveal.ts   scroll fade-up reveal used across sections
-  assets/logo.png the uploaded BBM mark, used as-is (untouched)
-```
-
-## Notes
-
-- No client names, statistics, testimonials, or claims were invented beyond
-  what you provided. Every placeholder is explicitly marked in the code and
-  in the UI (e.g. `[Client testimonial will be added here]`).
-- Colors, type (Cormorant Garamond + Manrope) and spacing are defined in
-  `tailwind.config.js` — change tokens there to restyle the whole site.
+Keep new masters outside the repository. Existing local src/reels files are ignored by Git
+and excluded from production. Back them up separately before switching branches or cloning.
+Previously published files can remain in Git history and caches. Never expose the dev server publicly.
