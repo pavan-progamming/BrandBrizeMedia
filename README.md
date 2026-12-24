@@ -25,7 +25,7 @@ Use a watermarked export if attribution needs to survive copying.
 3. For fast homepage playback add a short silent loop with the same stem in src/loops
    and a .m4v extension. Replace or remove the matching loop when updating a preview.
    Without a loop the homepage uses the approved preview. The Work player uses the preview.
-4. Preview both pages. When no edits are available the three public demo studies are used.
+4. Preview both pages. When no edits are available the three public demo studies are used. Keep public/ reserved for those fallbacks. Remove matching loops when retiring previews.
 
 Keep new masters outside the repository. Existing local src/reels files are ignored by Git
 and excluded from production. Back them up separately before switching branches or cloning.

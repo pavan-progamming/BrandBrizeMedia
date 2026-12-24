@@ -10,10 +10,6 @@ intro.src = source || import.meta.env.BASE_URL + "demo-0.webm";
 if (!source || cover) intro.poster = source ? cover : import.meta.env.BASE_URL + "demo-0.jpg";
 else intro.preload = "metadata";
 if (!source) intro.ariaLabel = "Orbit — studio motion study";
-const play = document.querySelector<HTMLButtonElement>(".play")!;
-play.onclick = () => { void intro.play().catch(() => { play.hidden = true; }); };
-intro.onplaying = () => { play.hidden = true; };
-intro.onpause = () => { play.hidden = false; };
 const sound = document.querySelector<HTMLButtonElement>(".sound")!;
 function updateSound() {
   const silent = intro.muted || intro.volume === 0;
@@ -27,21 +23,17 @@ sound.onclick = () => {
   if (intro.volume === 0) intro.volume = 1;
   intro.muted = !silent;
   updateSound();
-  if (silent && intro.paused) play.click();
+  if (silent && intro.paused) void intro.play().catch(() => { intro.muted = true; });
 };
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const network = navigator as Navigator & {connection?: {saveData?: boolean}};
-let firstView = true;
 new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) {
     intro.pause();
-  } else if (firstView) {
-    firstView = false;
-    if (!motion.matches && !network.connection?.saveData && intro.paused) {
-      play.hidden = true;
-      void intro.play().catch(() => { play.hidden = false; });
-    }
+  } else if ((!motion.matches && !network.connection?.saveData) || !intro.muted) {
+    void intro.play().catch(() => {
+      // Some browsers require a direct gesture. The sound button retries playback.
+    });
   }
 }).observe(intro);
-

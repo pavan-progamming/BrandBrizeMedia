@@ -33,10 +33,20 @@ function packLoops() {
 }
 
 export default defineConfig(({ mode, command }) => {
+  if (command === "build") {
+    const previews = new Set(globSync("src/preview/*.{mp4,webm}").map(file => file.slice(0, file.lastIndexOf("."))));
+    for (const loop of globSync("src/loops/*.m4v")) {
+      if (!previews.has(loop.replace("loops", "preview").slice(0, -4))) {
+        throw Error("Remove the unused loop or restore its public preview: " + loop);
+      }
+    }
+  }
   const pack = command === "build" ? packLoops() : null;
   const base = mode === "pages" ? "/BrandBrizeMedia/" : "/";
   return {
     base,
+    // Keep the local originals outside the development server's public paths.
+    server: { fs: { deny: [".env", ".env.*", "*.{crt,pem,key}", "**/.git/**", "**/src/reels/**", "**/private/**"] } },
     define: { __STRIP__: JSON.stringify(pack?.source.length ? { url: base + pack.fileName, sizes: pack.sizes } : null) },
     appType: "mpa",
     plugins: [{
@@ -61,8 +71,10 @@ export default defineConfig(({ mode, command }) => {
       },
     }],
     build: {
+      // public/ contains only the fallback studies.
+      copyPublicDir: !globSync("src/intro/reel.{mp4,webm}").length || !globSync("src/preview/*.{mp4,webm}").length,
       rollupOptions: {
-        input: globSync(["index.html", "{about,services,process,work,contact,privacy}/index.html", "services/*/index.html"]).map(file => file.replaceAll("\\", "/")),
+        input: globSync(["index.html", "{about,services,process,work,contact,privacy,terms}/index.html", "services/*/index.html"]).map(file => file.replaceAll("\\", "/")),
       },
     },
   };
